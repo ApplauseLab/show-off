@@ -1,13 +1,24 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/logo/show-off-logo-dark.png">
-    <img src="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/logo/show-off-logo-light.png" width="360" alt="Show-Off">
-  </picture>
+  <a href="https://showoff.applauselab.ai/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/logo/show-off-logo-dark.png">
+      <img src="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/logo/show-off-logo-light.png" width="360" alt="Show-Off">
+    </picture>
+  </a>
 </h1>
 
 <p align="center">Guided tours for React Native that move between screens, modals and bottom sheets.</p>
 
-<p>
+<p align="center">
+  <a href="https://applauselab.ai/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/logo/applauselab-dark.png">
+      <img src="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/logo/applauselab-light.png" width="154" alt="ApplauseLab">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/images/home-card.png" width="200" alt="A Home card highlighted, with a tooltip below it" />
   <img src="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/images/plus-menu.png" width="200" alt="A menu opened by the tour and highlighted" />
   <img src="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/images/press-step.png" width="200" alt="A step asking the user to press the real control" />

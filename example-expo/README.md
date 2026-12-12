@@ -1,4 +1,8 @@
-# Show-Off with Expo Router
+<p align="center">
+  <a href="https://showoff.applauselab.ai/"><img src="../docs/logo/show-off-mark.png" width="64" alt="Show-Off"></a>
+</p>
+
+<h1 align="center">Show-Off with Expo Router</h1>
 
 This Expo SDK 58 example uses Show-Off across tabs, a dynamic detail screen,
 a bottom sheet, and a native modal. It saves tour progress with Expo SQLite
