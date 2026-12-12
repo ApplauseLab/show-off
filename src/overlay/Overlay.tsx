@@ -1,5 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Platform,
+  StyleSheet,
+  View,
+  type HostInstance,
+  type LayoutChangeEvent,
+} from 'react-native';
+import { browserStep } from '../hosts/browser';
 import Animated, {
   Easing,
   useAnimatedProps,
@@ -75,7 +82,7 @@ export function Overlay({ phase, size, core, look }: Props) {
   const authored = phase.tour.steps[phase.index];
   const rect = phase.status === 'shown' ? phase.rect : null;
   const shape = authored?.shape ?? 'rounded';
-  const { spotlightPadding, spotlightRadius } = look.theme;
+  const { spotlightPadding, spotlightRadius, ring } = look.theme;
   // Memoised on the rect's identity, which only changes when a step is shown.
   const cut = useMemo(
     () => (rect ? hole(rect, shape, spotlightPadding, spotlightRadius) : null),
@@ -101,13 +108,33 @@ export function Overlay({ phase, size, core, look }: Props) {
       pointerEvents="box-none"
       accessibilityViewIsModal={!open}
     >
-      <Spotlight
-        cut={shown ? (cut ?? empty) : undefined}
-        size={size}
-        color={look.theme.backdrop}
-        ring={look.theme.ring}
-        motion={look.motion}
-      />
+      {Platform.OS === 'web' ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Svg width={size.width} height={size.height}>
+            <Path
+              d={backdropPath(size, cut ?? empty)}
+              fill={look.theme.backdrop}
+              fillRule="evenodd"
+            />
+            {cut && ring ? (
+              <Path
+                d={holePath(cut)}
+                fill="none"
+                stroke={ring}
+                strokeWidth={RING_WIDTH}
+              />
+            ) : null}
+          </Svg>
+        </View>
+      ) : (
+        <Spotlight
+          cut={shown ? (cut ?? empty) : undefined}
+          size={size}
+          color={look.theme.backdrop}
+          ring={look.theme.ring}
+          motion={look.motion}
+        />
+      )}
       {open ? (
         <Bands cut={cut} size={size} />
       ) : (
@@ -270,6 +297,25 @@ function Placed({
   look: Look;
 }) {
   const [measured, setMeasured] = useState<Size | null>(null);
+  const card = useRef<HostInstance>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const phase = core.engine.getSnapshot();
+    if (phase.status !== 'shown') return;
+    const target =
+      step.target && opensHole(step) ? core.targets.node(step.target) : null;
+    return browserStep(
+      card.current,
+      target,
+      step.advance === 'press'
+        ? () => {
+            const current = core.engine.getSnapshot();
+            if (current.status === 'shown' && current.tour === phase.tour)
+              core.engine.advanceFrom(phase.index);
+          }
+        : undefined
+    );
+  }, [core, step]);
   const { motion } = look;
   const width = Math.min(area.width, MAX_WIDTH);
   const Component = look.tooltip;
@@ -318,6 +364,17 @@ function Placed({
 
   return (
     <Animated.View
+      ref={card}
+      {...(Platform.OS === 'web' && {
+        role: 'dialog' as const,
+        accessibilityLabel: [
+          step.title,
+          step.body,
+          look.labels.progress(index, count),
+        ]
+          .filter(Boolean)
+          .join('. '),
+      })}
       onLayout={onLayout}
       style={[
         styles.tooltip,

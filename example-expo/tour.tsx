@@ -12,12 +12,12 @@ import {
   type BottomSheetModal,
 } from '@gorhom/bottom-sheet';
 import * as Haptics from 'expo-haptics';
-import Storage from 'expo-sqlite/kv-store';
+import { Platform } from 'react-native';
+import { storage } from './storage';
 import {
   createShowOffReporter,
   defineTour,
   ShowOffProvider,
-  type ShowOffStorage,
   type ShowOffTelemetry,
 } from '@applauselab/show-off';
 import { useExpoRouterNavigation } from '@applauselab/show-off/expo-router';
@@ -43,11 +43,6 @@ const diagnosticTour = defineTour({
     },
   ],
 });
-
-const storage: ShowOffStorage = {
-  get: (key) => Storage.getItem(key),
-  set: (key, value) => Storage.setItem(key, value),
-};
 
 export function TourProvider({ children }: { children: ReactNode }) {
   const navigation = useExpoRouterNavigation();
@@ -105,6 +100,32 @@ export function TourProvider({ children }: { children: ReactNode }) {
         ],
       }),
       diagnosticTour,
+      defineTour({
+        id: 'reading-list',
+        version: 1,
+        steps: [
+          {
+            id: 'intro',
+            screen: '/(tabs)',
+            target: 'reading-list',
+            title: 'Your reading list',
+            body: 'Next, open a field guide and save it for later.',
+          },
+          {
+            id: 'save',
+            screen: { name: '/details/[id]', params: { id: '42' } },
+            target: 'save-guide',
+            title: 'Save this guide',
+            body: 'Activate Save for later to add the guide to your list.',
+            advance: 'press',
+          },
+          {
+            id: 'saved',
+            target: 'save-guide',
+            title: 'Guide saved',
+          },
+        ],
+      }),
       defineTour({
         id: 'filters-hint',
         version: 1,
@@ -165,7 +186,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
           onEvent={report}
           onDiagnostic={report}
           haptics={(kind) => {
-            if (kind === 'step') Haptics.selectionAsync().catch(() => {});
+            if (Platform.OS !== 'web' && kind === 'step')
+              Haptics.selectionAsync().catch(() => {});
           }}
         >
           <RoleContext.Provider value={role}>

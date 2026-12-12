@@ -4,6 +4,9 @@ This Expo SDK 58 example uses Show-Off across tabs, a dynamic detail screen,
 a bottom sheet, and a native modal. It saves tour progress with Expo SQLite
 and uses Expo Haptics when a step appears.
 
+For the browser tour, see the [Expo Web preview](../docs/web.md). It uses
+web-specific Home and Details screens and a localStorage adapter.
+
 From the repository root, install the library's dependencies and pack it.
 The example has its own lockfile so it can use the SDK's React Native version.
 It installs the tarball to exercise the same package exports as consumer apps.

@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { BackHandler, Dimensions } from 'react-native';
+import { BackHandler, Dimensions, Platform } from 'react-native';
 import {
   CoreContext,
   LookContext,
@@ -151,15 +151,18 @@ export function ShowOffProvider(props: ShowOffProviderProps) {
 
   useEffect(() => {
     const engine = core.engine;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      const phase = engine.getSnapshot();
-      if (phase.status === 'idle') return false;
-      engine.backOrSkip();
-      return true;
-    });
+    const back =
+      Platform.OS === 'web'
+        ? null
+        : BackHandler.addEventListener('hardwareBackPress', () => {
+            const phase = engine.getSnapshot();
+            if (phase.status === 'idle') return false;
+            engine.backOrSkip();
+            return true;
+          });
     const resize = Dimensions.addEventListener('change', engine.refresh);
     return () => {
-      back.remove();
+      back?.remove();
       resize.remove();
       engine.dispose();
     };

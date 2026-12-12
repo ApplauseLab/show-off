@@ -3,7 +3,8 @@
     "name": "Show-Off Expo Example",
     "slug": "show-off-expo-example",
     "scheme": "showoff-expo",
-    "platforms": ["ios", "android"],
+    "platforms": ["ios", "android", "web"],
+    "web": { "bundler": "metro", "output": "single" },
     "ios": { "bundleIdentifier": "ai.applauselab.showoff.example" },
     "android": { "package": "ai.applauselab.showoff.example" },
     "plugins": ["expo-router"]
