@@ -7,7 +7,13 @@ import {
   type ReactNode,
 } from 'react';
 import { BackHandler, Dimensions } from 'react-native';
-import { CoreContext, LookContext, type Core, type Look } from './context';
+import {
+  CoreContext,
+  LookContext,
+  ProgressContext,
+  type Core,
+  type Look,
+} from './context';
 import { Engine } from './engine/engine';
 import { bounds, inside } from './geometry/geometry';
 import { Hosts } from './hosts/hosts';
@@ -177,10 +183,14 @@ export function ShowOffProvider(props: ShowOffProviderProps) {
     [theme, labels, tooltip, button, insets, motion]
   );
 
+  const { tours, storage } = props;
+  const progress = useMemo(() => ({ tours, storage }), [tours, storage]);
   return (
     <CoreContext.Provider value={core}>
       <LookContext.Provider value={look}>
-        <Surface root>{props.children}</Surface>
+        <ProgressContext.Provider value={progress}>
+          <Surface root>{props.children}</Surface>
+        </ProgressContext.Provider>
       </LookContext.Provider>
     </CoreContext.Provider>
   );

@@ -323,6 +323,35 @@ reported in development and never block the tour.
 Keep the storage object stable across renders so Show-Off can order writes
 for each tour and read the newest queued progress.
 
+## Onboarding checklist
+
+Render a row for each tour under the same provider. Keep the labels, layout,
+and choice of tours in your app. Wait for storage before offering an action.
+
+```tsx
+import { Button, Text } from 'react-native';
+import { useShowOff, useShowOffStatus } from '@applauselab/show-off';
+
+function TourRow({ id, title }: { id: string; title: string }) {
+  const status = useShowOffStatus(id);
+  const { start, tour } = useShowOff();
+  if (status === 'loading') return <Text>{title}: Loading…</Text>;
+  const replay = status === 'completed' || status === 'skipped';
+  const action = replay ? 'Replay' : status === 'in-progress' ? 'Resume' : 'Start';
+  return (
+    <Button
+      title={`${action} ${title}`}
+      disabled={tour !== null}
+      onPress={() => start(id, { restart: replay })}
+    />
+  );
+}
+```
+
+`stop()` keeps the last shown step. Skip and Done both offer Replay, but
+you can count only `completed` rows toward your onboarding goal. See the
+[two-tour Expo checklist](../example-expo/app/checklist.tsx).
+
 ## Analytics
 
 `onEvent` receives every event. Each has `tour`, `step` and `index`, so one

@@ -21,6 +21,12 @@ npm start
 Open the app in Expo Go and tap **Start tour once**. Use **Replay tour** to
 start from step one again.
 
+Open **Getting started** to see saved status for both tours. Start **Invite
+a teammate**, tap Next and close the app on step two. Relaunch and choose
+**Resume** in Getting started. Tap Done, return to Home and reopen the
+checklist: the row now shows Completed and Replay. Replay and skip on step
+one to see Skipped. The checklist runs this tour as an admin.
+
 Open **Tour events** from Home to inspect the local analytics payloads. Complete
 a tour to see `show_off_tour_completed`. To try diagnostics, tap **Run
 diagnostics demo**, wait for the missing target, tap **Done**, and return to

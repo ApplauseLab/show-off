@@ -4,10 +4,12 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
   type RefObject,
 } from 'react';
-import { CoreContext } from './context';
+import { CoreContext, ProgressContext } from './context';
+import { load, subscribeProgress } from './storage/progress';
 import type { Measurable, Scrollable } from './targets/targets';
 import type { Phase } from './engine/engine';
 import type { Step } from './types';
@@ -107,6 +109,61 @@ export function useShowOff(): ShowOffControls {
     };
   }, [engine, phase]);
 }
+
+export type ShowOffStatus =
+  'loading' | 'not-started' | 'in-progress' | 'completed' | 'skipped';
+
+/** Saved status for one tour, including writes still in the queue. */
+export function useShowOffStatus(id: string): ShowOffStatus {
+  const config = useContext(ProgressContext);
+  const storage = config?.storage;
+  const tour = config?.tours.find((item) => item.id === id);
+  const [result, setResult] = useState<{
+    storage: typeof storage;
+    id: string;
+    version: number;
+    count: number;
+    status: ShowOffStatus;
+  }>();
+  useEffect(() => {
+    if (!storage || !tour || !tour.steps.length) return;
+    let request = 0;
+    const read = async () => {
+      const current = ++request;
+      const saved = await load(storage, tour);
+      if (current !== request) return;
+      const status = saved ? statuses[saved.status] : 'not-started';
+      setResult({
+        storage,
+        id,
+        version: tour.version,
+        count: tour.steps.length,
+        status,
+      });
+    };
+    const unsubscribe = subscribeProgress(storage, (changed) => {
+      if (changed === id) read();
+    });
+    read();
+    return () => {
+      request++;
+      unsubscribe();
+    };
+  }, [storage, tour, id]);
+  if (!storage || !tour?.steps.length) return 'not-started';
+  return result?.storage === storage &&
+    result.id === id &&
+    result.version === tour.version &&
+    result.count === tour.steps.length
+    ? result.status
+    : 'loading';
+}
+
+const statuses = {
+  active: 'in-progress',
+  complete: 'completed',
+  skip: 'skipped',
+} as const;
 
 const IDLE: Phase = { status: 'idle' };
 const idle = () => IDLE;

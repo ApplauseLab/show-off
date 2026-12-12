@@ -11,6 +11,19 @@ type PendingWrite = { value: Saved; done: Promise<void> };
 // Each storage adapter owns a queue per key. A slow tour write does not delay
 // other tours or storage adapters.
 const pendingWrites = new WeakMap<ShowOffStorage, Map<string, PendingWrite>>();
+const listeners = new WeakMap<ShowOffStorage, Set<(id: string) => void>>();
+
+export function subscribeProgress(
+  storage: ShowOffStorage,
+  listener: (id: string) => void
+) {
+  const set = listeners.get(storage) ?? new Set<(id: string) => void>();
+  listeners.set(storage, set);
+  set.add(listener);
+  return () => {
+    set.delete(listener);
+  };
+}
 
 export function key(tour: Tour): string {
   return `show-off:${tour.id}`;
@@ -51,15 +64,22 @@ export function save(
     pendingWrites.set(storage, queue);
   }
   const writes = queue;
+  const notify = () =>
+    listeners.get(storage)?.forEach((listener) => listener(tour.id));
+  let failed = false;
   const done = (writes.get(id)?.done ?? Promise.resolve())
     .then(() => storage.set(id, JSON.stringify(value)))
     .catch((error: unknown) => {
+      failed = true;
       if (__DEV__) console.warn('[show-off] Could not save progress', error);
     })
     .finally(() => {
-      if (writes.get(id)?.done === done) writes.delete(id);
+      if (writes.get(id)?.done !== done) return;
+      writes.delete(id);
+      if (failed) notify();
     });
   writes.set(id, { value, done });
+  notify();
 }
 
 function parse(value: string | null | undefined): Saved | null {

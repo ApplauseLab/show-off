@@ -132,6 +132,7 @@ function HomeScreen() {
 
 ## Features
 
+- Build an [onboarding checklist](https://github.com/ApplauseLab/show-off/blob/main/docs/guide.md#onboarding-checklist) with `useShowOffStatus(id)` and your own Start, Resume, and Replay buttons.
 - Steps on any screen: the tour navigates there and waits for the control.
 - Conditional steps: use `when` to skip screens that don't apply to the user.
 - Highlights inside bottom sheets and native modals.
