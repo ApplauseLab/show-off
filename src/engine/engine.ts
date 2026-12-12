@@ -155,6 +155,22 @@ export class Engine {
     if (phase.status === 'shown') this.#show(phase, this.#begin());
   };
 
+  /** Follow browser scrolling without remounting the tooltip or scrolling back. */
+  trackScroll = async (): Promise<void> => {
+    const phase = this.#phase;
+    if (phase.status !== 'shown') return;
+    const target = stepAt(phase.tour, phase.index).target;
+    if (!target) return;
+    const rect = await this.#platform.probe(target);
+    if (
+      this.#phase === phase &&
+      rect &&
+      (!phase.rect || !same(rect, phase.rect))
+    ) {
+      this.#set({ ...phase, rect });
+    }
+  };
+
   /** Ends silently, for unmount. Saved progress stays, so the tour can resume. */
   dispose(): void {
     this.#startRequest++;

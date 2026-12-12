@@ -53,6 +53,10 @@ export class Targets {
     return this.#entries.has(id);
   }
 
+  node(id: string): Measurable | null {
+    return this.#entries.get(id)?.ref.current ?? null;
+  }
+
   /** The target's rect in window coordinates, or null if it is not laid out. */
   measure(id: string): Promise<Rect | null> {
     return measure(this.#entries.get(id)?.ref.current);
@@ -70,6 +74,11 @@ export class Targets {
     const native = scroller?.getNativeScrollRef() as
       HostInstance | null | undefined;
     if (!node || !scroller || !native) return Promise.resolve(false);
+    // On web the layout is viewport-relative and already includes scrollTop.
+    if (typeof HTMLElement !== 'undefined' && node instanceof HTMLElement) {
+      node.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return Promise.resolve(true);
+    }
     return settle(false, (resolve) =>
       native.measureInWindow((_x, _y, _width, viewport) =>
         node.measureLayout(

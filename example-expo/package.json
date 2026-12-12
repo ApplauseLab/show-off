@@ -7,6 +7,8 @@
     "start": "expo start",
     "typecheck": "tsc --noEmit",
     "export": "expo export --platform ios --platform android",
+    "export:web": "expo export --platform web --output-dir dist/web",
+    "test:web": "playwright test",
     "doctor": "expo-doctor",
     "e2e": "maestro test e2e"
   },
@@ -27,11 +29,14 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
+    "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/react": "~19.3.0",
     "expo-doctor": "1.21.9",
+    "serve": "^14.2.8",
     "typescript": "^6.0.3"
   }
 }

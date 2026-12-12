@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  Platform,
   StyleSheet,
   View,
   type GestureResponderEvent,
@@ -15,6 +16,7 @@ import {
 import { CoreContext, LookContext, type Core, type Look } from '../context';
 import { contains, type Point } from '../geometry/geometry';
 import { Overlay } from '../overlay/Overlay';
+import { browserSession } from './browser';
 
 const keys = { last: 0 };
 
@@ -71,12 +73,20 @@ function Layer({
   // Only a shown press step needs to see touches; otherwise the app's touches
   // never reach tour code.
   const listening =
-    active && phase.status === 'shown' && step?.advance === 'press';
+    Platform.OS !== 'web' &&
+    active &&
+    phase.status === 'shown' &&
+    step?.advance === 'press';
 
   useLayoutEffect(
     () => hosts.add(key, root, () => view.current),
     [hosts, key, root]
   );
+
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web' || !active) return;
+    return browserSession(core);
+  }, [active, core]);
 
   const measure = () =>
     view.current?.measureInWindow((x, y, width, height) =>

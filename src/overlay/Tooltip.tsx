@@ -26,7 +26,7 @@ export function Tooltip({
   // Screen readers start on the step, not wherever focus was in the app.
   useEffect(() => {
     if (title.current)
-      AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus');
+      AccessibilityInfo.sendAccessibilityEvent?.(title.current, 'focus');
   }, []);
 
   if (!look) return null;
