@@ -323,6 +323,118 @@ reported in development and never block the tour.
 Keep the storage object stable across renders so Show-Off can order writes
 for each tour and read the newest queued progress.
 
+## Onboarding checklist
+
+Render a row for each tour under the same provider. Keep the labels, layout,
+and choice of tours in your app. Wait for storage before offering an action.
+
+```tsx
+import { Button, Text } from 'react-native';
+import { useShowOff, useShowOffStatus } from '@applauselab/show-off';
+
+function TourRow({ id, title }: { id: string; title: string }) {
+  const status = useShowOffStatus(id);
+  const { start, tour } = useShowOff();
+  if (status === 'loading') return <Text>{title}: Loading…</Text>;
+  const replay = status === 'completed' || status === 'skipped';
+  const action = replay ? 'Replay' : status === 'in-progress' ? 'Resume' : 'Start';
+  return (
+    <Button
+      title={`${action} ${title}`}
+      disabled={tour !== null}
+      onPress={() => start(id, { restart: replay })}
+    />
+  );
+}
+```
+
+`stop()` keeps the last shown step. Skip and Done both offer Replay, but
+you can count only `completed` rows toward your onboarding goal. See the
+[two-tour Expo checklist](../example-expo/app/checklist.tsx).
+
+## One-time contextual hints
+
+Register `filtersHint` in your provider's `tours` and pass a stable
+[storage adapter](#saving-progress). A one-step press tour lets the user
+try the real control or tap Skip.
+
+```tsx
+import { useEffect, useRef, useState } from 'react';
+import { Button, View } from 'react-native';
+import { defineTour, useShowOff, useShowOffTarget } from '@applauselab/show-off';
+
+export const filtersHint = defineTour({
+  id: 'filters-hint',
+  version: 1,
+  steps: [{
+    id: 'filters',
+    target: 'filters',
+    title: 'Narrow your results',
+    advance: 'press',
+  }],
+});
+
+export function SearchResults({ search, openFilters }: {
+  search: () => Promise<boolean>; // true only when Filters is available
+  openFilters: () => void;
+}) {
+  const { start, tour, next } = useShowOff();
+  const filters = useShowOffTarget('filters');
+  const [available, setAvailable] = useState(false);
+  const [requested, setRequested] = useState(false);
+  const starting = useRef(false);
+
+  async function submit() {
+    if (starting.current) return;
+    const success = await search().catch(() => false);
+    setAvailable(success);
+    setRequested(success && tour === null);
+  }
+
+  useEffect(() => {
+    if (!requested) return;
+    setRequested(false);
+    if (!available || tour !== null || starting.current) return;
+    starting.current = true;
+    start('filters-hint', { once: true }).finally(() => {
+      starting.current = false;
+    });
+  }, [requested, available, tour, start]);
+
+  return (
+    <>
+      <Button title="Search" onPress={submit} />
+      {available && (
+        <View ref={filters} collapsable={false}>
+          <Button title="Filters" onPress={() => {
+            if (tour === filtersHint.id) next();
+            openFilters();
+          }} />
+        </View>
+      )}
+    </>
+  );
+}
+```
+
+The effect runs after Filters mounts. It consumes the request even if another
+tour is active, so finishing that tour won't trigger a delayed hint. The ref
+guards the async storage read. The button explicitly finishes its own hint
+even if a native scroll container consumes the touch-end event.
+`once` suppresses completed and skipped hints,
+but an unfinished hint can resume on a later successful search.
+
+Try the [Expo search demo](../example-expo/app/search.tsx) with fresh progress:
+
+1. Open **Search demo**, then **Simulate failed search**. Neither shows a hint.
+2. Choose **Run search tour** and tap **Search cafés**. Finish the original
+   tour. The Filters hint should not appear.
+3. Tap **Search cafés** again. Tap the highlighted **Filters** to finish.
+   Search again, then relaunch and search. Neither search should show the hint.
+4. Raise `filters-hint`'s `version` in `example-expo/tour.tsx` and reload.
+   Search, choose **Skip**, then repeat the relaunch check. A new version
+   makes the hint eligible again without changing any other tour.
+
 ## Analytics
 
 `onEvent` receives every event. Each has `tour`, `step` and `index`, so one

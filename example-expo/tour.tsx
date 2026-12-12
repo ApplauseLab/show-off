@@ -106,6 +106,32 @@ export function TourProvider({ children }: { children: ReactNode }) {
       }),
       diagnosticTour,
       defineTour({
+        id: 'filters-hint',
+        version: 1,
+        steps: [
+          {
+            id: 'filters',
+            target: 'filters',
+            title: 'Narrow your results',
+            body: 'Tap Filters to show only open cafés.',
+            advance: 'press',
+          },
+        ],
+      }),
+      defineTour({
+        id: 'search-tour',
+        version: 1,
+        steps: [
+          {
+            id: 'search',
+            target: 'search',
+            title: 'Try a search',
+            advance: 'press',
+          },
+          { id: 'results', title: 'Your search tour is still running' },
+        ],
+      }),
+      defineTour({
         id: 'roles',
         version: 1,
         steps: [

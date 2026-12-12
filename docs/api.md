@@ -8,7 +8,7 @@
 | ------------ | ------------------------------------- | ------------------------------------------------ |
 | `tours`      | `readonly Tour[]`                     | Required.                                        |
 | `navigation` | `ShowOffNavigation`                 | Needed for steps with a `screen`.                |
-| `storage`    | `ShowOffStorage`                    | Saves progress. In memory without it.            |
+| `storage`    | `ShowOffStorage`                    | Required to save progress and resume.            |
 | `onEvent`    | `(event: ShowOffEvent) => void`     | Analytics.                                       |
 | `onDiagnostic` | `(event: ShowOffDiagnostic) => void` | Opt-in details about expired navigation or target waits. |
 | `theme`      | `Partial<ShowOffTheme>`             |                                                  |
@@ -39,6 +39,25 @@ contains the view.
 | `skip()`                         | Ends and marks the tour skipped.                                                   |
 | `stop()`                         | Ends and keeps progress.                                                           |
 | `tour`, `step`, `index`          | The running tour's id, its current step and index; `null`, `null`, `-1` when idle. |
+
+### `useShowOffStatus(id)`
+
+Returns a `ShowOffStatus` string for the registered tour's current version.
+Use it inside the provider, once per checklist row.
+
+| Value | Meaning |
+| --- | --- |
+| `loading` | The initial storage read is pending. |
+| `not-started` | No valid progress, no storage, or no matching tour. |
+| `in-progress` | A step was saved. `stop()` keeps it resumable. |
+| `completed` | The user finished the tour. |
+| `skipped` | The user skipped the tour. |
+
+This is saved progress, not the running tour (`useShowOff().tour`). It updates
+when Show-Off queues a save, including the first shown step of a replay.
+If the write fails, the hook reads storage again. Unreadable records, old
+versions and out-of-range indices count as `not-started`, just as for `start`.
+Without storage, no progress is saved, even within a session.
 
 ### `defineTour(tour)`
 

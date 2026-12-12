@@ -7,6 +7,8 @@ import type {
   ShowOffInsets,
   ShowOffLabels,
   ShowOffMotion,
+  ShowOffStorage,
+  Tour,
   ShowOffTheme,
   ShowOffTooltip,
 } from './types';
@@ -26,4 +28,8 @@ export type Look = {
 };
 
 export const CoreContext = createContext<Core | null>(null);
+export const ProgressContext = createContext<{
+  tours: readonly Tour[];
+  storage: ShowOffStorage | undefined;
+} | null>(null);
 export const LookContext = createContext<Look | null>(null);

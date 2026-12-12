@@ -5,6 +5,8 @@ import type { Tour } from './types';
 export { ShowOffProvider, type ShowOffProviderProps } from './ShowOffProvider';
 export {
   useShowOff,
+  useShowOffStatus,
+  type ShowOffStatus,
   useShowOffTarget,
   type ShowOffControls,
   type ShowOffTargetRef,
