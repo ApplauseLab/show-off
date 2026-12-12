@@ -51,7 +51,8 @@ Tested with React Native 0.85, Reanimated 4.4 and React Navigation 6 and 7.
 ### Expo
 
 Trying Expo Web? The [browser preview](https://github.com/ApplauseLab/show-off/blob/main/docs/web.md)
-uses a packed build and Expo Router. Keyboard and screen-reader review is pending.
+in v0.7.0 covers Expo Router, scrolling and press steps. Human keyboard and
+screen-reader review is pending.
 
 Expo Router support is available in Show-Off 0.4.0 and later. The example runs
 in Expo Go on iOS and Android with Expo SDK 58. Show-Off needs no config plugin.

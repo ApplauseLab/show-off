@@ -2,8 +2,7 @@
 
 The [Expo example](../example-expo) has a browser tour that starts on Home,
 navigates to `/details/42` and scrolls to a real **Save for later** button.
-Use the packed build from this branch. The published 0.6.0 package predates
-these changes.
+The browser preview is available in `@applauselab/show-off` starting with 0.7.0.
 
 ## Run the production example
 
