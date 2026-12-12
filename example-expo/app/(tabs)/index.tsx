@@ -47,6 +47,7 @@ export default function Home() {
           title="Getting started"
           onPress={() => router.push('/checklist')}
         />
+        <Button title="Search demo" onPress={() => router.push('/search')} />
       </ScrollView>
       <BottomSheetModal ref={sheet} snapPoints={['40%']}>
         <BottomSheetView>

@@ -27,6 +27,11 @@ a teammate**, tap Next and close the app on step two. Relaunch and choose
 checklist: the row now shows Completed and Replay. Replay and skip on step
 one to see Skipped. The checklist runs this tour as an admin.
 
+Open **Search demo** and try a failed search, then **Search cafés**.
+Tap **Filters** or **Skip** and search again after relaunch. The hint stays
+dismissed. See the [hint recipe](../docs/guide.md#one-time-contextual-hints)
+for the active-tour and version-reset checks.
+
 Open **Tour events** from Home to inspect the local analytics payloads. Complete
 a tour to see `show_off_tour_completed`. To try diagnostics, tap **Run
 diagnostics demo**, wait for the missing target, tap **Done**, and return to
