@@ -10,6 +10,11 @@
 <p align="center">Guided tours for React Native that move between screens, modals and bottom sheets.</p>
 
 <p align="center">
+  <a href="https://showoff.applauselab.ai/">Show-Off website</a> ·
+  <a href="https://npm.applauselab.ai/">ApplauseLab npm catalog</a>
+</p>
+
+<p align="center">
   <a href="https://applauselab.ai/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ApplauseLab/show-off/main/docs/logo/applauselab-dark.png">
